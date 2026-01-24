@@ -137,3 +137,7 @@ Policy implication: HPD could improve its Speculation Watchlist by:
 -   Computing cap-rate thresholds at the NTA (neighborhood) level, and
 
 -   Prioritizing buildings in the lowest quartile of cap rates for inspections, enforcement, and preservation interventions.
+
+***Brady Kennedy***
+
+[View the repo for this project on my Github](https://github.com/bmdknndy/HPD-SpeculationWatchList-Analysis)
