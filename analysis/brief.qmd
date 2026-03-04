@@ -1,7 +1,14 @@
 ---
 title: "Re-Measuring Speculation, Evictions, and Building Conditions in NYC's Rent-Regulated Housing"
-format: html
-editor: visual
+format:
+  html:
+    css: styles-print.css
+  pdf:
+    documentclass: article
+    geometry: margin=1in
+    fontsize: 11pt
+    toc: false
+    number-sections: false
 ---
 
 ```{r setup, include=FALSE}
@@ -16,7 +23,7 @@ library(readr)
 
 # Introduction
 
-This analysis evaluates whether New York City’s Speculation Watchlist (SWL) successfully identifies purchases of rent-regulated buildings that are followed by worse outcomes for tenants and whether the methodology can be improved using data the city already collects.
+This policy brief evaluates whether New York City’s Speculation Watchlist (SWL) successfully identifies purchases of rent-regulated buildings that are followed by worse outcomes for tenants and whether the methodology can be improved using data the city already collects.
 
 Descriptive analysis reveals that capitalization rates across NYC show substantial within-borough variation, with distributions often clustering near the lower quartile and varying sharply across neighborhoods. This suggests that a borough-level threshold may be too blunt to capture genuinely speculative behavior.
 
@@ -24,9 +31,9 @@ Descriptive analysis reveals that capitalization rates across NYC show substanti
 
 ![](images/figures/CapRateByNTA.png)
 
-I therefore deploy a causal inference (DiD) approach to compare the official SWL definition to an alternative, neighborhood-relative (NTA-level) approach. The intuition is simple: unusually low cap rates are more meaningful when evaluated against local market conditions rather than citywide or borough wide averages.
+I therefore deploy a causal inference (DiD) approach to compare the official SWL definition to an alternative, neighborhood-relative (NTA-level) approach. The intuition behind this alternative appraoch posits that nusually low cap rates are more meaningful when evaluated against local market conditions rather than citywide or borough wide averages.
 
-In what follows I compare two methods for identifying potential speculative behavior in the rent-regulated market:
+Below I compare two methods for identifying potential speculative behavior in the rent-regulated market:
 
 -   The official HPD Speculation Watchlist (SWL), which uses borough-level capitalization rate thresholds at the time of sale.
 
@@ -62,7 +69,7 @@ These tables report interaction-weighted average treatment effects on the treate
 
 ![](images/SWLbEvicts.png)
 
-The coefficients on the interaction-weighted average treatment effect on the treated (IWATT) for all models are significant and model fit is similar across models. However, in Model 1 and Model 2, the effect is strong and positive, indicating a relatively greater level of evictions in buildings with suspected speculative sales, while in Model 3 the coefficient flipsnegative. Though the change in the sign in the coefficient may be due to the relatively smallerproportion of treated units in the third model, these results at present must be interpreted as presenting an ambiguous relationship between real estate speculation as identified by relativecapitalization rate at the borough level and the number of evictions in periods following a potentially speculative purchase.
+The coefficients on the interaction-weighted average treatment effect on the treated (IWATT) for all models are significant and model fit is similar across models. However, in Model 1 and Model 2, the effect is strong and positive, indicating a relatively greater level of evictions in buildings with suspected speculative sales, while in Model 3 the coefficient flipsnegative. Though the change in the sign in the coefficient may be due to the relatively smaller proportion of treated units in the third model, these results at present must be interpreted as presenting an ambiguous relationship between real estate speculation as identified by relative capitalization rate at the borough level and the number of evictions in periods following a potentially speculative purchase.
 
 #### NTA-Level Methodology
 
@@ -126,7 +133,7 @@ In all models, the interaction-weighted treatment effects are positive, indicati
 
 -   The NTA bottom 25% criterion tends to yield larger and more precisely estimated treatment effects, suggesting that a neighborhood-specific measure of unusually low cap rates is more sensitive to genuine speculative activity than the broader, borough-wide threshold used in the official Speculation Watchlist.
 
-# Takeaways
+# Policy Implications
 
 Speculative purchases matter for tenant outcomes. Both eviction counts and code violations rise following a low-cap-rate purchase of a rent-regulated building.
 
