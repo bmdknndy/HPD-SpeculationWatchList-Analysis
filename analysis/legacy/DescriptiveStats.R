@@ -1,15 +1,17 @@
-##### Descriptive Stats #####
+##### Descriptive Statistics ###################################################
 
-### Set Up
+##### Set Up #####
 
-setwd("/Volumes/BigBrady/UPP_PASSPORT")
+#setwd("./Volumes/Brady/UPP_PASSPORT")
 
 library(tidyverse)
 library(fread)
 library(ggplot2)
 library(RColorBrewer)
 
-### Import Data
+##### Import And Clean Data #####
+
+# Load Local Law 7 Qualifyng Transactions data (& do some more quick cleaning)
 QTL22_sel <- fread("./RawData/22/qual_transactions.csv") %>% clean_names() %>%
   mutate(Borough = case_when(
     boro == 1 ~ "Manhattan",
@@ -21,7 +23,7 @@ QTL22_sel <- fread("./RawData/22/qual_transactions.csv") %>% clean_names() %>%
     NYCmean = mean(QTL22_sel$cap_rate),
     NYCmedian = median(QTL22_sel$cap_rate)) %>%
   
-### Define Some Useful Values
+## Define means and cap rates from the above for use below
 Mean = mean(QTL22_sel$cap_rate)
 Median = median(QTL22_sel$cap_rate)
 
@@ -30,9 +32,63 @@ boro_cr <- QTL22_sel %>%
   distinct() %>%
   pull(borough_cap_rate)
 
-### Make some plots
+# Load & clean data on rent-regulated housing market in NYC
+blankyears <- seq(200800,202200,1)/100 # identified as errors
 
-# Histogram
+CR <- fread("./RawData//CR.csv") %>% clean_names()
+SV <- fread("./RawData/SV.csv") %>% clean_names()
+PPU <- fread("./RawData//peruprice.csv") %>% clean_names()
+
+colnames(CR) <- c("QNy", "QNcr","MNy", "MNcr", "BXy", "BXcr","BKy", "BKcr")
+colnames(SV) <- c("BKy", "BKsv", "MNy", "MNsv", "BXy", "BXsv", "QNy", "QNsv")
+colnames(PPU) <- c("BXy", "BXsv", "BKy", "BKsv", "MNy", "MNsv", "QNy", "QNsv")
+
+CR_cln <- CR %>%
+  mutate_all(~as.numeric(.x)) %>%
+  mutate_all(~round(.x, digits = 2)) %>%
+  pivot_longer(c("BKy", "MNy", "BXy", "QNy"), names_to =  "boro", values_to = "Year") %>%
+  select(-boro) %>%
+  pivot_longer(!Year, names_to =  "Borough", values_to = "CapRate") %>%
+  filter(!is.na(Year),!is.na(Borough)) %>%
+  distinct() %>%
+  group_by(as.factor(Year)) %>%
+  mutate(NYCcr = mean(CapRate)) %>%
+  ungroup() 
+
+
+SV_cln <- SV[-c(1, 2),] %>%
+  mutate_all(~as.numeric(.x)) %>%
+  mutate_all(~round(.x, digits = 2)) %>%
+  pivot_longer(c("BKy", "MNy", "BXy", "QNy"), names_to =  "boro", values_to = "Year") %>%
+  select(-boro) %>%
+  pivot_longer(!Year, names_to =  "Borough", values_to = "SalesVolume") %>%
+  filter(!is.na(Year),!is.na(Borough)) %>%
+  distinct() %>%
+  group_by(as.factor(Year)) %>%
+  mutate(NYCsv = sum(SalesVolume)) %>%
+  ungroup() 
+
+
+PPU_clean <- PPU %>% mutate_all(~as.numeric(.x)) %>%
+  mutate_all(~round(.x, digits = 2)) %>%
+  pivot_longer(c("BKy", "MNy", "BXy", "QNy"), names_to =  "boro", values_to = "Year") %>%
+  select(-boro) %>%
+  pivot_longer(!Year, names_to =  "Borough", values_to = "PUP") %>%
+  filter(!is.na(Year),!is.na(Borough)) %>%
+  distinct() %>%
+  group_by(as.factor(Year)) %>%
+  mutate(NYCpup = mean(PUP)) %>%
+  ungroup() 
+
+# Load data from revised methodology for Speculation Watchlist Program
+
+MySWLnta <- fread("./ProcessedData/MySWLnta.csv")
+
+##### Write plots #####
+
+# Create plots based on LL7 data 
+
+## Histogram
 h <- ggplot(QTL22_sel, aes(x=cap_rate)) + 
   geom_histogram(binwidth=0.02, fill = "orange") +
   xlim(-0.05, 0.5) + 
@@ -56,7 +112,7 @@ h
 ggsave("./Graphs/hist.jpeg")
 
 
-# Box plot
+## Box plot
 bp <- ggplot(QTL22_sel, aes(x=cap_rate, y = Borough, fill = Borough)) + 
   geom_boxplot(outlier.colour="black", outlier.shape=16, coef=0,
                 outlier.size=1.5) +
@@ -77,7 +133,7 @@ bp
 ggsave("./Graphs/boxplot.jpeg")
 
 
-# Density 
+## Density plot
 d <- ggplot(QTL22_sel, aes(x = cap_rate, y = NA)) +
   
   # horizontal boxplots & density plots
@@ -106,62 +162,11 @@ d <- ggplot(QTL22_sel, aes(x = cap_rate, y = NA)) +
   ) +
   xlim(0.04, 0.05) 
 
-d  
+d
 ggsave("./Graphs/densboxplot.jpeg")
 
-### Load & clean some more data
+# Create plots based on general rent-regulated housing stock/market info
 
-blankyears <- seq(200800,202200,1)/100
-
-CR <- fread("~/Desktop/CR.csv") %>% clean_names()
-SV <- fread("~/Desktop/SV.csv") %>% clean_names()
-PPU <- fread("/Users/bradykennedy/Downloads/perupriceNEW.csv") %>% clean_names()
-
-colnames(CR) <- c("QNy", "QNcr","MNy", "MNcr", "BXy", "BXcr","BKy", "BKcr")
-colnames(SV) <- c("BKy", "BKsv", "MNy", "MNsv", "BXy", "BXsv", "QNy", "QNsv")
-colnames(PPU) <- c("BXy", "BXsv", "BKy", "BKsv", "MNy", "MNsv", "QNy", "QNsv")
-
-CR_cln <- CR %>%
-  mutate_all(~as.numeric(.x)) %>%
-  mutate_all(~round(.x, digits = 2)) %>%
-  pivot_longer(c("BKy", "MNy", "BXy", "QNy"), names_to =  "boro", values_to = "Year") %>%
-  select(-boro) %>%
-  pivot_longer(!Year, names_to =  "Borough", values_to = "CapRate") %>%
-  filter(!is.na(Year),!is.na(Borough)) %>%
-  distinct() %>%
-  group_by(as.factor(Year)) %>%
-  mutate(NYCcr = mean(CapRate)) %>%
-  ungroup() 
-  
-
-SV_cln <- SV[-c(1, 2),] %>%
-  mutate_all(~as.numeric(.x)) %>%
-  mutate_all(~round(.x, digits = 2)) %>%
-  pivot_longer(c("BKy", "MNy", "BXy", "QNy"), names_to =  "boro", values_to = "Year") %>%
-  select(-boro) %>%
-  pivot_longer(!Year, names_to =  "Borough", values_to = "SalesVolume") %>%
-  filter(!is.na(Year),!is.na(Borough)) %>%
-  distinct() %>%
-  group_by(as.factor(Year)) %>%
-  mutate(NYCsv = sum(SalesVolume)) %>%
-  ungroup() 
-
-
-PPU_clean <- PPU %>% mutate_all(~as.numeric(.x)) %>%
-  mutate_all(~round(.x, digits = 2)) %>%
-  pivot_longer(c("BKy", "MNy", "BXy", "QNy"), names_to =  "boro", values_to = "Year") %>%
-  select(-boro) %>%
-  pivot_longer(!Year, names_to =  "Borough", values_to = "PUP") %>%
-  filter(!is.na(Year),!is.na(Borough)) %>%
-  distinct() %>%
-  group_by(as.factor(Year)) %>%
-  mutate(NYCpup = mean(PUP)) %>%
-  ungroup() 
-
-
-### Make some more plots
-
-#
 crplot <- ggplot(CR_cln, aes(x = Year, y = NYCcr)) +
   geom_smooth(color = "green") +
   #stat_smooth(
@@ -173,7 +178,6 @@ crplot <- ggplot(CR_cln, aes(x = Year, y = NYCcr)) +
 
 crplot
 
- 
 svplot <- ggplot(SV_cln, aes(x = Year, y = NYCsv)) +
   #geom_smooth(color = "purple") +
   stat_smooth(
@@ -189,12 +193,8 @@ svplot
 recessions <- data.frame(x1 = c(as.Date("2007-12-01"), as.Date("2009-07-01")),
                     x2 = c(as.Date("2020-02-01"), as.Date("2020-05-01")),
                     min = c(-Inf, -Inf), max = c(Inf, Inf))
-
-
 coeff <- 10
 
- 
- 
 svpluscrplusppuplot <-  ggplot(SV_cln, aes(x = Year, y = NYCsv)) +
   #geom_smooth(color = "purple") +
   stat_smooth(geom = 'area', method = 'loess', span = 2/10, alpha = .3, fill = "blue")  +
@@ -223,10 +223,11 @@ ggplot(data, aes(x=day)) +
     sec.axis = sec_axis(~.*coeff, name="Second Axis")
   )
 
+# Create plots using revised methodology for Speculation Watchlist Program
 
 MySWLnta <- fread("./ProcessedData/MySWLnta.csv")
   
-MySWLnta_MN <- MySWLnta %>%
+MySWLnta_MN <- MySWLnta %>% #isolate Manhattan for example plot
   filter(boro == 1)
 
 NTAbp <- ggplot(MySWLnta_MN, aes(x= as.factor(nta), y = cap_rate, fill = nta)) + 
@@ -246,5 +247,4 @@ NTAbp <- ggplot(MySWLnta_MN, aes(x= as.factor(nta), y = cap_rate, fill = nta)) +
   xlab("") 
  
 
-NTAbp 
 
